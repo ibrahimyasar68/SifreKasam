@@ -1,8 +1,21 @@
 import java.util.Properties
 
+val keyPropsFile = rootProject.file("key.properties")
 val keyProps = Properties().apply {
-    val f = rootProject.file("key.properties")
-    if (f.exists()) f.inputStream().use { load(it) }
+    if (keyPropsFile.exists()) keyPropsFile.inputStream().use { load(it) }
+}
+
+// Release derlemesi imza anahtarı olmadan başlamasın: açık bir mesajla dur.
+// (Anahtar depoda yoktur; bkz. devam.md Bölüm 10.)
+gradle.taskGraph.whenReady {
+    if (!keyPropsFile.exists() && allTasks.any { it.name.contains("Release") }) {
+        throw GradleException(
+            "İmza anahtarı bulunamadı: android/key.properties ve " +
+                "android/app/sifre_kasam.jks dosyalarını yedekten kopyalayın. " +
+                "Başka bir anahtarla imzalanan APK telefondaki uygulamanın " +
+                "üzerine kurulamaz (bkz. devam.md Bölüm 10)."
+        )
+    }
 }
 
 plugins {

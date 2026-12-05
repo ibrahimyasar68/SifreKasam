@@ -2,7 +2,7 @@
 
 Bu dosya, projeye daha sonra (yeni bir oturumda ya da başka biriyle) kaldığı yerden devam edebilmek için hazırlandı. Uygulamanın ne yaptığını, nasıl kurulduğunu, nasıl derlendiğini ve nelere dikkat edilmesi gerektiğini anlatır.
 
-**Son güncelleme:** 20 Kasım 2026
+**Son güncelleme:** 5 Aralık 2026 (proje kontrolü yapıldı, bkz. Bölüm 12)
 **Kaynak kod:** https://github.com/ibrahimyasar68/SifreKasam (dal: `main`)
 **Güncel sürüm:** 1.2.2 (sürüm kodu 5), telefonda kurulu ve çalışıyor (parmak izi dahil)
 
@@ -168,6 +168,7 @@ APK telefona aktarılır (kablo, Drive ya da WhatsApp'ta kendine gönderme) ve d
 - Testte bir kez, çok hızlı otomatik dokunuşlardan sonra ana ekranda hafif bir gri örtü görüldü. Kilitleyip açınca düzeldi, tekrar oluşmadı. Kullanıcı telefonda görürse incelenmeli (sayfa geçiş animasyonu `FadeForwardsPageTransitionsBuilder` şüpheli).
 - PIN ile kilit açma, saf Dart PBKDF2 (150.000 tur) nedeniyle birkaç saniye sürebilir. Yavaş bulunursa `cryptography_flutter` paketiyle yerel (native) hızlandırma eklenebilir. Tur sayısını değiştirmek için `it` alanı JSON'da saklanıyor, eski kayıtlar okunmaya devam eder.
 - Proje artık git ile takip ediliyor (bkz. Bölüm 10).
+- Bazı bağımlılıkların küçük güncellemeleri var (5 Aralık 2026 itibarıyla `file_picker` 13.4.1, `local_auth_android` 2.3.1). Uygulama sorunsuz çalıştığı için yükseltilmedi. Yükseltilirse yedekleme (dosya seçici) ve parmak izi emülatörde/telefonda yeniden denenmeli. `cupertino_icons` 2.0 büyük sürüm, gerek yok.
 
 ## 9. Sürüm geçmişi
 
@@ -188,6 +189,7 @@ APK telefona aktarılır (kablo, Drive ya da WhatsApp'ta kendine gönderme) ve d
   - `*.apk`: derlenmiş dosyalar. Depodan indiren kişi Bölüm 5'teki komutlarla kendisi derler.
   - `build/`, `.dart_tool/`, `.idea/` gibi otomatik üretilen klasörler.
 - **Önemli:** Depodan yeni bir bilgisayara indirilirse imza anahtarı orada olmaz. Telefondaki uygulamayı güncelleyebilmek için `key.properties` ve `.jks` dosyalarını eski bilgisayardan (ya da yedekten) aynı konumlara kopyalamak gerekir. Anahtar olmadan yapılan derleme telefondakinin üzerine kurulamaz.
+- Anahtar dosyası yoksa `flutter build apk --release` hemen başta Türkçe bir mesajla durur ("İmza anahtarı bulunamadı…"). Bu bilerek yapıldı (`android/app/build.gradle.kts` başındaki kontrol). Başka bir anahtarla yanlışlıkla APK üretilmesini engeller. Debug derleme anahtarsız da çalışır.
 - **Commit kimliği:** Depoda yerel olarak `ibrahimyasar68 <ibrahimyasar68@users.noreply.github.com>` kullanılıyor. Böylece gerçek e-posta adresi GitHub'da görünmüyor.
 - **Değişiklik gönderme:**
 
@@ -206,3 +208,12 @@ git commit -m "Kısa açıklama" && git push
 - Türkçe iletişim kurulur. Büyük değişikliklerden önce plan sunulup onay alınır.
 - Sade ve kullanışlı bir uygulama isteniyor. Kullanıcı tasarım geri bildirimlerini doğrudan verir.
 - Her değişiklikten sonra yeni APK üretilir ve dosyanın konumu bildirilir.
+
+## 12. Son proje kontrolü (5 Aralık 2026)
+
+- Bilgisayardaki kod GitHub ile aynıydı, kaydedilmemiş değişiklik yoktu.
+- `flutter analyze`: sorun yok. `flutter test`: 6/6 test geçti.
+- Telefondaki `SifreKasam.apk` (1.2.2) kaynak kodla güncel.
+- GitHub'dan boş bir klasöre temiz indirme yapıldı: `pub get`, analiz, testler ve debug derleme sorunsuz. Depoda imza anahtarı ve APK yok (doğrulandı).
+- Anahtarsız release derlemesinin belirsiz bir hatayla 1 dakika sonra düşmesi düzeltildi. Artık hemen açık bir mesajla duruyor. Asıl projede release derlemesi ve imza (`7d0d2d7c229d…`) değişmedi.
+
